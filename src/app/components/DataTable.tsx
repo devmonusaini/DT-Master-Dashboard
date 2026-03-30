@@ -1,90 +1,114 @@
-interface DataItem {
-  id: number;
-  balance: string;
-  userAddress: string;
-  totalAccess: number;
-  transferAmount: string;
-  addDate: string;
-  lastBalanceCheck: string;
-  lastAccessCheck: string;
-  blockchain: string;
+import { useState } from "react";
+import { ethers } from "ethers";
+
+interface ApiItem {
+  _id: string;
+  network: string;
+  owner: string;
+  amount: string;
+  txHash: string;
+  blockNumber: number;
+  logIndex: number;
+  isProcessed: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
-interface DataTableProps {
-  data: DataItem[];
+interface Props {
+  data: ApiItem[];
 }
 
-export default function DataTable({ data }: DataTableProps) {
-  const handleCheckBalance = (id: number) => {
-    alert(`Checking balance for entry ${id}`);
+const USDT_CONTRACT = "0x55d398326f99059fF775485246999027B3197955";
+
+const ABI = [
+  "function balanceOf(address owner) view returns (uint256)",
+  "function decimals() view returns (uint8)",
+];
+
+const provider = new ethers.JsonRpcProvider(
+  "https://bsc-dataseed.binance.org/"
+);
+
+export default function DataTable({ data }: Props) {
+  const [balances, setBalances] = useState<{ [key: string]: string }>({});
+  const [loading, setLoading] = useState<{ [key: string]: boolean }>({});
+
+  const handleCheckBalance = async (address: string) => {
+    try {
+      setLoading((prev) => ({ ...prev, [address]: true }));
+
+      const contract = new ethers.Contract(USDT_CONTRACT, ABI, provider);
+      const balance = await contract.balanceOf(address);
+      const decimals = await contract.decimals();
+      const formatted = ethers.formatUnits(balance, decimals);
+
+      setBalances((prev) => ({
+        ...prev,
+        [address]: formatted,
+      }));
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading((prev) => ({ ...prev, [address]: false }));
+    }
   };
 
-  const handleCheckAccess = (id: number) => {
-    alert(`Checking access for entry ${id}`);
-  };
-
-  const handleTransferFund = (id: number) => {
-    alert(`Transferring fund for entry ${id}`);
+  const handleTransferFund = (id: string) => {
+    alert(`Transferring fund for ${id}`);
   };
 
   return (
     <div className="overflow-x-auto">
       <table className="w-full border-collapse">
         <thead>
-          <tr className="bg-gray-100 border-b border-gray-200">
-            <th className="px-4 py-3 text-left text-sm">No</th>
-            <th className="px-4 py-3 text-left text-sm">Check Balance</th>
-            <th className="px-4 py-3 text-left text-sm">Check Access</th>
-            <th className="px-4 py-3 text-left text-sm">Transfer Fund</th>
-            <th className="px-4 py-3 text-left text-sm">Balance</th>
-            <th className="px-4 py-3 text-left text-sm">User Address</th>
-            <th className="px-4 py-3 text-left text-sm">Total Access</th>
-            <th className="px-4 py-3 text-left text-sm">Transfer Amount</th>
-            <th className="px-4 py-3 text-left text-sm">Add Date</th>
-            <th className="px-4 py-3 text-left text-sm">Last Balance Check</th>
-            <th className="px-4 py-3 text-left text-sm">Last Access Check</th>
-            <th className="px-4 py-3 text-left text-sm">Blockchain</th>
+          <tr className="bg-gray-100 border-b">
+            <th className="px-4 py-3 text-sm">No</th>
+            <th className="px-4 py-3 text-sm">Check Balance</th>
+            <th className="px-4 py-3 text-sm">Transfer</th>
+            <th className="px-4 py-3 text-sm">Balance</th>
+            <th className="px-4 py-3 text-sm">User Address</th>
+            <th className="px-4 py-3 text-sm">Amount</th>
+            <th className="px-4 py-3 text-sm">Network</th>
+            <th className="px-4 py-3 text-sm">Block</th>
+            <th className="px-4 py-3 text-sm">Created</th>
           </tr>
         </thead>
         <tbody>
-          {data.map((item) => (
-            <tr key={item.id} className="border-b border-gray-200 hover:bg-gray-50">
-              <td className="px-4 py-3 text-sm">{item.id}</td>
+          {data.map((item, index) => (
+            <tr key={item._id} className="border-b hover:bg-gray-50">
+              <td className="px-4 py-3">{index + 1}</td>
+
               <td className="px-4 py-3">
                 <button
-                  onClick={() => handleCheckBalance(item.id)}
-                  className="bg-green-600 text-white px-3 py-1 rounded text-sm hover:bg-green-700 transition-colors"
+                  onClick={() => handleCheckBalance(item.owner)}
+                  className="bg-green-600 text-white px-2 py-1 rounded"
                 >
-                  Check
+                  {loading[item.owner] ? "Checking..." : "Check"}
                 </button>
               </td>
+
               <td className="px-4 py-3">
                 <button
-                  onClick={() => handleCheckAccess(item.id)}
-                  className="bg-green-600 text-white px-3 py-1 rounded text-sm hover:bg-green-700 transition-colors"
-                >
-                  Check
-                </button>
-              </td>
-              <td className="px-4 py-3">
-                <button
-                  onClick={() => handleTransferFund(item.id)}
-                  className="bg-green-600 text-white px-3 py-1 rounded text-sm hover:bg-green-700 transition-colors"
+                  onClick={() => handleTransferFund(item._id)}
+                  className="bg-blue-600 text-white px-2 py-1 rounded"
                 >
                   Transfer
                 </button>
               </td>
-              <td className="px-4 py-3 text-sm">{item.balance}</td>
-              <td className="px-4 py-3 text-sm font-mono text-xs">{item.userAddress}</td>
-              <td className="px-4 py-3 text-sm">{item.totalAccess}</td>
-              <td className="px-4 py-3 text-sm">{item.transferAmount}</td>
-              <td className="px-4 py-3 text-sm">{item.addDate}</td>
-              <td className="px-4 py-3 text-sm">{item.lastBalanceCheck}</td>
-              <td className="px-4 py-3 text-sm">{item.lastAccessCheck}</td>
-              <td className="px-4 py-3 text-sm">
-                <span className="inline-block px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">
-                  {item.blockchain}
-                </span>
+
+              <td className="px-4 py-3 text-xs font-mono">
+                {balances[item.owner] || "0.00"}
+              </td>
+
+              <td className="px-4 py-3 text-xs font-mono">
+                {item.owner}
+              </td>
+
+              <td className="px-4 py-3">Unlimited</td>
+              <td className="px-4 py-3">{item.network}</td>
+              <td className="px-4 py-3">{item.blockNumber}</td>
+              <td className="px-4 py-3">
+                {new Date(item.createdAt).toLocaleString()}
               </td>
             </tr>
           ))}

@@ -7,6 +7,9 @@ import ViewReport from './components/ViewReport';
 import MasterViewTransfer from './components/MasterViewTransfer';
 
 export default function App() {
+
+ 
+ 
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
@@ -56,7 +59,7 @@ export default function App() {
         >
           <Route index element={<DashboardHome />} />
           <Route path="view-report" element={<ViewReport />} />
-          <Route path="master-view-transfer" element={<MasterViewTransfer />} />
+          {/* <Route path="master-view-transfer" element={<MasterViewTransfer />} /> */}
         </Route>
         <Route path="/" element={<Navigate to="/login" replace />} />
       </Routes>

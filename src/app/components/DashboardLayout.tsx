@@ -26,7 +26,7 @@ export default function DashboardLayout({ onLogout }: DashboardLayoutProps) {
         <main className={`flex-1 p-6 mt-16 transition-all duration-300 ${
           isSidebarOpen ? 'lg:ml-64' : 'lg:ml-0'
         }`}>
-          <Outlet />
+          <Outlet context={{ isSidebarOpen }} />
         </main>
       </div>
 

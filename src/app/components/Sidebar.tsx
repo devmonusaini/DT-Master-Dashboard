@@ -61,7 +61,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             </NavLink>
           </div>
 
-          <NavLink
+          {/* <NavLink
             to="/dashboard/master-view-transfer"
             onClick={() => window.innerWidth < 1024 && onClose()}
             className={({ isActive }) =>
@@ -74,7 +74,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           >
             <ArrowRightLeft className="w-5 h-5" />
             <span>Master View Transfer</span>
-          </NavLink>
+          </NavLink> */}
         </nav>
       </div>
     </aside>

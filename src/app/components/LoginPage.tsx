@@ -13,9 +13,11 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (email && password) {
+    if (email === "admin@bep20secure.com" && password === "Admin@4006") {
       onLogin(rememberMe);
       navigate('/dashboard');
+    }else{
+      alert("Invalid email or password. Please try again.");
     }
   };
 
